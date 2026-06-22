@@ -16,6 +16,7 @@ import { RefreshTokenModule } from 'src/refresh-token/refresh-token.module';
     TypeOrmModule.forFeature([User, RefreshToken]),
     PassportModule,
     JwtModule.register({
+      global: true,
       secret: process.env.JWT_SECRET || 'your-secret-key',
       signOptions: { expiresIn: '15m' },
     }),

@@ -1,9 +1,11 @@
+import { Chapter } from 'src/chapter/entities/chapter.entity';
 import {
   Entity,
   Column,
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
 
 @Entity()
@@ -32,4 +34,7 @@ export class Course {
     onUpdate: 'CURRENT_TIMESTAMP',
   })
   updated_at: Date;
+
+  @OneToMany(() => Chapter, (chapter) => chapter.course)
+  chapters: Chapter[];
 }

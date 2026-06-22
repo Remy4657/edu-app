@@ -56,7 +56,7 @@ export class UserService {
     return null;
   }
 
-  async signIn(user: User, res: any) {
+  async signIn(user: User) {
     const payload = { sub: user.id, email: user.email };
     const accessToken = this.jwtService.sign(payload);
     const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
@@ -73,24 +73,10 @@ export class UserService {
 
     await this.refreshTokenRepository.save(newRefreshToken);
 
-    // Set cookie cho accessToken và refreshToken
-    res.cookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production', // chỉ gửi qua HTTPS
-      sameSite: 'strict',
-      maxAge: 15 * 60 * 1000, // 15 phút
-    });
-    res.cookie('refresh_token', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
-    });
-
-    return { message: 'Login successful' };
+    return { accessToken, refreshToken };
   }
 
-  async signout(refreshToken: string, res: any) {
+  async signout(refreshToken: string) {
     // Thu hồi refresh token
     if (refreshToken) {
       await this.refreshTokenRepository.update(
@@ -98,12 +84,8 @@ export class UserService {
         { isRevoked: true },
       );
     }
-    // Xóa cookie
-    res.clearCookie('access_token');
-    res.clearCookie('refresh_token');
-    return { message: 'Logged out' };
   }
-  async refreshAccessToken(refreshToken: string, res: any) {
+  async refreshAccessToken(refreshToken: string) {
     // Tìm refresh token trong DB, chưa bị thu hồi và còn hạn
     const storedToken = await this.refreshTokenRepository.findOne({
       where: { token: refreshToken, isRevoked: false },
@@ -126,16 +108,7 @@ export class UserService {
       sub: payload.sub,
       email: payload.email,
     });
-
-    // Set cookie access token mới
-    res.cookie('access_token', newAccessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 15 * 60 * 1000,
-    });
-
-    return { message: 'Access token refreshed' };
+    return { newAccessToken };
   }
   findAll() {
     return `This action returns all user`;

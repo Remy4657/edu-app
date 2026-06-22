@@ -1,7 +1,9 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { HttpInterceptor } from './common/interceptors/http.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -16,6 +18,10 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true }, // Automatically convert payloads to the required primitive types
     }),
   );
+
+  //app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector))); // Automatically serialize responses to DTOs
+  app.useGlobalInterceptors(new HttpInterceptor());
+  app.useGlobalFilters(new HttpExceptionFilter()); // Handle HTTP exceptions
 
   await app.listen(process.env.PORT ?? 5001);
 }

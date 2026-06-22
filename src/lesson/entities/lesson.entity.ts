@@ -9,18 +9,19 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Course } from '../../course/entities/course.entity';
+import { Chapter } from 'src/chapter/entities/chapter.entity';
 
 @Entity()
 export class Lesson {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Course, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'course_id' })
-  course: Course;
+  @ManyToOne(() => Chapter, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'chapter_id' })
+  chapter: Chapter;
 
-  @Column({ name: 'course_id' })
-  courseId: number;
+  @Column({ name: 'chapter_id' })
+  chapterId: number;
 
   @Column({ type: 'varchar', length: 200, nullable: false })
   title: string;

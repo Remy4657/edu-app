@@ -13,6 +13,8 @@ import { Lesson } from './lesson/entities/lesson.entity';
 import { Course } from './course/entities/course.entity';
 import { RefreshTokenModule } from './refresh-token/refresh-token.module';
 import { RefreshToken } from './refresh-token/entities/refresh-token.entity';
+import { ChapterModule } from './chapter/chapter.module';
+import { Chapter } from './chapter/entities/chapter.entity';
 
 @Module({
   imports: [
@@ -29,7 +31,7 @@ import { RefreshToken } from './refresh-token/entities/refresh-token.entity';
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, Course, Purchase, Lesson, RefreshToken],
+      entities: [User, Course, Chapter, Purchase, Lesson, RefreshToken],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: true,
     }),
@@ -37,6 +39,7 @@ import { RefreshToken } from './refresh-token/entities/refresh-token.entity';
     PurchaseModule,
     LessonModule,
     RefreshTokenModule,
+    ChapterModule,
   ],
   controllers: [AppController],
   providers: [AppService],
