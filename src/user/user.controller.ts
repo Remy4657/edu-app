@@ -9,22 +9,27 @@ import {
   Res,
   UnauthorizedException,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { UserService } from './user.service';
 import { SignupDto } from './dto/sign-up.dto';
 import { SigninDto } from './dto/sign-in.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { Public } from 'src/common/decorators/public.decorator';
 
 @Controller('/api/v1')
 export class UserController {
   constructor(private readonly userService: UserService) {}
-
+  @Public()
   @Post('/sign-up')
   signUp(@Body() signUpDto: SignupDto) {
     return this.userService.signUp(signUpDto);
   }
-
+  @Public()
   @Post('/sign-in')
   async signIn(
     @Body() signinDto: SigninDto,
@@ -53,6 +58,7 @@ export class UserController {
     });
     return { message: 'Login successful', accessToken, refreshToken };
   }
+
   @Post('sign-out')
   async logout(@Req() req: any, @Res({ passthrough: true }) res: Response) {
     const refreshToken = req.cookies?.refresh_token;
@@ -62,16 +68,11 @@ export class UserController {
     res.clearCookie('refresh_token');
     return { message: 'Logged out' };
   }
-
+  @Public()
+  @UseGuards(AuthGuard('jwt-refresh'))
   @Post('refresh')
   async refresh(@Req() req: any, @Res({ passthrough: true }) res: Response) {
-    const refreshToken = req.cookies?.refresh_token;
-    if (!refreshToken) {
-      throw new UnauthorizedException('No refresh token');
-    }
-    const { newAccessToken } =
-      await this.userService.refreshAccessToken(refreshToken);
-
+    const { newAccessToken } = req.user;
     // Set cookie access token mới
     res.cookie('access_token', newAccessToken, {
       httpOnly: true,
@@ -83,9 +84,13 @@ export class UserController {
     return { message: 'Access token refreshed' };
   }
 
-  @Get()
-  findAll() {
-    return this.userService.findAll();
+  @Get('profile')
+  @UseGuards(RolesGuard) //  'jwt' là tên mặc định của JwtStrategy
+  @Roles('CLIENT')
+  getProfile(@Req() req) {
+    // Lúc này req.user đã có { userId, email } từ hàm validate() ở trên
+    console.log('req.user: ', req.user);
+    return 'get profile';
   }
 
   // @Get(':id')

@@ -15,6 +15,10 @@ import { RefreshTokenModule } from './refresh-token/refresh-token.module';
 import { RefreshToken } from './refresh-token/entities/refresh-token.entity';
 import { ChapterModule } from './chapter/chapter.module';
 import { Chapter } from './chapter/entities/chapter.entity';
+import { RoleModule } from './role/role.module';
+import { Role } from './role/entities/role.entity';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -31,7 +35,7 @@ import { Chapter } from './chapter/entities/chapter.entity';
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [User, Course, Chapter, Purchase, Lesson, RefreshToken],
+      entities: [User, Course, Chapter, Purchase, Lesson, RefreshToken, Role],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: true,
     }),
@@ -40,8 +44,15 @@ import { Chapter } from './chapter/entities/chapter.entity';
     LessonModule,
     RefreshTokenModule,
     ChapterModule,
+    RoleModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: JwtAuthGuard,
+    // },
+  ],
 })
 export class AppModule {}

@@ -23,8 +23,6 @@ export class HttpInterceptor implements NestInterceptor {
       }),
       map((data) => ({
         statusCode: response.statusCode,
-        timestamp: new Date().toISOString(),
-        path: request.url,
         data: data,
       })),
     );

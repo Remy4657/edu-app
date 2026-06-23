@@ -5,8 +5,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { SignupDto } from './dto/sign-up.dto';
-import { SigninDto } from './dto/sign-in.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
@@ -41,19 +39,11 @@ export class UserService {
       password: hashedPassword,
     });
 
-    //  Lưu vào database
     const savedUser = await this.userRepository.save(newUser);
 
     //  Trả về thông tin user (ẩn mật khẩu)
     const { password: _, ...result } = savedUser;
     return result;
-  }
-  async validateUser(email: string, password: string): Promise<User | null> {
-    const user = await this.userRepository.findOne({ where: { email } });
-    if (user && (await bcrypt.compare(password, user.password))) {
-      return user;
-    }
-    return null;
   }
 
   async signIn(user: User) {
@@ -85,8 +75,14 @@ export class UserService {
       );
     }
   }
-  async refreshAccessToken(refreshToken: string) {
-    // Tìm refresh token trong DB, chưa bị thu hồi và còn hạn
+  async validateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (user && (await bcrypt.compare(password, user.password))) {
+      return user;
+    }
+    return null;
+  }
+  async validateRefreshToken(refreshToken: string) {
     const storedToken = await this.refreshTokenRepository.findOne({
       where: { token: refreshToken, isRevoked: false },
       relations: { user: true },
@@ -94,24 +90,15 @@ export class UserService {
     if (!storedToken || storedToken.expiresAt < new Date()) {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
-
-    // Verify token signature
-    let payload: any;
-    try {
-      payload = this.jwtService.verify(refreshToken);
-    } catch (err) {
-      throw new UnauthorizedException('Invalid refresh token');
-    }
-
-    // Tạo access token mới
-    const newAccessToken = this.jwtService.sign({
-      sub: payload.sub,
-      email: payload.email,
-    });
-    return { newAccessToken };
+    return storedToken;
   }
-  findAll() {
-    return `This action returns all user`;
+  async getUserRoles(userId: number) {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: { roles: true },
+    });
+    const userRoles = user.roles.map((r) => r.name);
+    return userRoles;
   }
 
   // findOne(id: number) {

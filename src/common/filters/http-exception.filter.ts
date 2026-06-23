@@ -26,12 +26,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
           : (exceptionResponse as { message?: string });
 
       res.status(status).json({
-        success: false,
         statusCode: status,
         ...errorBody,
         message: errorBody.message || 'Đã có lỗi xảy ra!',
-        path: req.url,
-        timestamp: new Date().toISOString(),
       });
 
       return;
@@ -39,12 +36,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     console.log('Unexpected error:', exception);
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-      success: false,
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: 'Đã có lỗi xảy ra, vui lòng thử lại sau',
       errorCode: 'INTERNAL_SERVER_ERROR',
-      path: req.url,
-      timestamp: new Date().toISOString(),
     });
   }
 }
